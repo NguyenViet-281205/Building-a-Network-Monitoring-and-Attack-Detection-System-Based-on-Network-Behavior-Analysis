@@ -1,0 +1,13 @@
+pandas
+numpy
+scikit-learn
+joblib
+fastapi
+uvicorn
+matplotlib
+seaborn
+tqdm
+scapy
+pydantic
+requests
+pydivert

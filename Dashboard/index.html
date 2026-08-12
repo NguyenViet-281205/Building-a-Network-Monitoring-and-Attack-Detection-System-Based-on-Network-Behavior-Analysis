@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="IDS Dashboard — Real-time Intrusion Detection System monitoring and alert management">
+    <title>IDS Dashboard — Intrusion Detection System</title>
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="/static/styles.css">
+
+    <!-- Favicon (shield emoji) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+</head>
+<body>
+    <div class="app">
+
+        <!-- ═══ Header ═══════════════════════════════════ -->
+        <header class="header">
+            <div class="header-left">
+                <div class="logo">
+                    <div class="logo-icon">🛡️</div>
+                    <div class="logo-text">
+                        <h1>IDS Dashboard</h1>
+                        <span>Intrusion Detection System</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <div class="system-status" id="system-status">
+                    <span class="status-dot"></span>
+                    <span class="status-text">Connecting...</span>
+                </div>
+                <div class="uptime">
+                    Uptime: <span id="uptime-text">—</span>
+                </div>
+                <div class="ws-indicator">
+                    <span class="ws-dot" id="ws-dot"></span>
+                    <span id="ws-text">Connecting</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- ═══ Stats Cards ══════════════════════════════ -->
+        <section class="stats-grid">
+            <div class="stat-card" id="card-total">
+                <div class="stat-icon blue">📊</div>
+                <div class="stat-label">Total Alerts</div>
+                <div class="stat-value blue" id="stat-total">0</div>
+            </div>
+            <div class="stat-card critical" id="card-critical">
+                <div class="stat-icon red">🚨</div>
+                <div class="stat-label">Critical (New)</div>
+                <div class="stat-value red" id="stat-critical">0</div>
+            </div>
+            <div class="stat-card" id="card-active">
+                <div class="stat-icon orange">⚡</div>
+                <div class="stat-label">Active Alerts</div>
+                <div class="stat-value orange" id="stat-active">0</div>
+            </div>
+            <div class="stat-card" id="card-hourly">
+                <div class="stat-icon cyan">📈</div>
+                <div class="stat-label">Last Hour</div>
+                <div class="stat-value cyan" id="stat-hourly">0</div>
+            </div>
+        </section>
+
+        <!-- ═══ Main Content: Feed + Charts ══════════════ -->
+        <section class="main-content">
+
+            <!-- Real-time Alert Feed -->
+            <div class="panel" id="feed-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="icon">⚡</span>
+                        Real-time Alert Feed
+                    </div>
+                    <div class="live-badge">
+                        <span class="dot"></span>
+                        LIVE
+                    </div>
+                </div>
+                <div class="alert-feed" id="alert-feed">
+                    <div class="alert-feed-empty">
+                        <div class="icon">🛡️</div>
+                        <p>No alerts yet. System is monitoring...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <span class="icon">📊</span>
+                        Analytics
+                    </div>
+                </div>
+                <div class="charts-container">
+                    <div class="chart-wrapper">
+                        <div class="chart-title">Attack Type Distribution</div>
+                        <canvas id="chart-donut" class="chart-canvas" style="height:220px;"></canvas>
+                    </div>
+                    <div class="chart-wrapper">
+                        <div class="chart-title">Alert Timeline (24h)</div>
+                        <canvas id="chart-timeline" class="chart-canvas" style="height:180px;"></canvas>
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- ═══ Alert Table ══════════════════════════════ -->
+        <section class="table-section">
+            <div class="table-toolbar">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text"
+                           id="search-input"
+                           placeholder="Search by IP, type, flow..."
+                           autocomplete="off">
+                </div>
+                <div class="filter-group">
+                    <button class="filter-btn" data-filter-type="severity" data-filter-value="3">🔴 Critical</button>
+                    <button class="filter-btn" data-filter-type="severity" data-filter-value="2">🟠 High</button>
+                    <button class="filter-btn" data-filter-type="severity" data-filter-value="1">🟡 Medium</button>
+                    <button class="filter-btn" data-filter-type="severity" data-filter-value="0">🟢 Low</button>
+                    <button class="filter-btn" data-filter-type="status" data-filter-value="0">New</button>
+                    <button class="filter-btn" data-filter-type="status" data-filter-value="1">Acknowledged</button>
+                    <button class="filter-btn" data-filter-type="status" data-filter-value="2">Resolved</button>
+                </div>
+            </div>
+            <div class="table-container">
+                <table class="alerts-table">
+                    <thead>
+                        <tr>
+                            <th>Severity</th>
+                            <th>Time</th>
+                            <th>Type</th>
+                            <th>Source IP</th>
+                            <th>Destination</th>
+                            <th>Confidence</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alerts-tbody">
+                        <tr><td colspan="8" style="text-align:center; padding:40px; color:var(--text-muted);">
+                            Loading alerts...
+                        </td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="pagination">
+                <div class="pagination-info" id="pagination-info">—</div>
+                <div class="pagination-controls" id="pagination-controls"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- Toast notification -->
+    <div class="toast" id="toast">
+        <span class="toast-icon">ℹ️</span>
+        <span class="toast-text"></span>
+    </div>
+
+    <!-- App JS -->
+    <script src="/static/app.js"></script>
+</body>
+</html>
